@@ -29,9 +29,26 @@
     return isNaN(d) ? iso : d.toLocaleDateString('fr-FR', options);
   }
 
+  // Couleurs des graphiques (section marché en noir) : bleu éclairci en principal, jaune en accent.
+  // Les figures publiées par JobScout gardent leurs couleurs d'origine ; on ne change que la copie dessinée.
+  var PALETTE = {
+    '#9DB7F5': '#6F8FE0',  // série principale (barres, 1re courbe) : bleu éclairci
+    '#5B82E8': '#FACC15',  // 2e série : jaune (accent)
+    '#2457D6': '#3B5BC4',  // 3e série : bleu marine moyen
+    '#C9D7FB': '#B9C8F2',  // 4e série : bleu pâle
+    '#4B5160': '#3F3F46',  // part « non précisée »
+    '#1E2129': '#171717',  // fond des cartes de graphique
+    '#343843': '#262626',  // lignes de grille
+    '#6B7280': '#71717A'   // série neutre (gris)
+  };
+  function recolorer(json) {
+    return json.replace(/#[0-9A-Fa-f]{6}/g, function (c) { return PALETTE[c.toUpperCase()] || c; })
+               .replace(/"family":"Inter[^"]*"/g, '"family":"IBM Plex Sans, system-ui, sans-serif"');
+  }
+
   // Copie adaptée à la largeur de la colonne (les figures d'origine ne sont jamais modifiées)
   function adapter(fig, largeur) {
-    var f = JSON.parse(JSON.stringify(fig));
+    var f = JSON.parse(recolorer(JSON.stringify(fig)));
     f.layout.autosize = true;
     delete f.layout.width;
     if (largeur < 600) { // colonne étroite ou téléphone : texte plus petit, étiquettes à plat
