@@ -256,7 +256,7 @@
         if (window.mesure) window.mesure('demo:reponse');
         ajouterImages(ajouterBulle(d.reponse, 'agent'), d.images);
         afficherEtat(typeof d.restant === 'number'
-          ? 'Messages restants dans cette conversation : ' + d.restant : '', 'info');
+          ? 'Messages restants : ' + d.restant : '', 'info');
         champ.focus();
         return;
       }
