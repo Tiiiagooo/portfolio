@@ -105,6 +105,80 @@
     return bloc;
   }
 
+  // --- Apparition progressive (quand le graphique entre à l'écran) ----------------------------
+  // Matrices : les cases se remplissent en vague, de la diagonale vers le coin.
+  function cacherCellules(mt) {
+    Array.prototype.forEach.call(mt.querySelectorAll('td'), function (td) {
+      td.style.opacity = '0'; td.style.transform = 'scale(.6)';
+    });
+  }
+  function remplirCellules(mt) {
+    Array.prototype.forEach.call(mt.querySelectorAll('tbody tr'), function (tr, i) {
+      Array.prototype.forEach.call(tr.querySelectorAll('td'), function (td, j) {
+        td.style.transition = 'opacity .35s ease-out, transform .45s cubic-bezier(.2,.8,.2,1)';
+        td.style.transitionDelay = ((i + j) * 45) + 'ms';
+        td.style.opacity = '1'; td.style.transform = 'none';
+      });
+    });
+  }
+  // Barres (salaire) : dessinées à zéro sur les axes finaux, puis elles poussent ; les intervalles
+  // (barres d'erreur) apparaissent une fois les barres en place.
+  function barresAZero(el) {
+    var f = el._fig, plein = el._zone._fullLayout;
+    var vide = JSON.parse(JSON.stringify(f));
+    vide.data.forEach(function (t) {
+      if (t.type !== 'bar') return;
+      t.x = t.x.map(function () { return 0; });
+      if (t.error_x) t.error_x.visible = false;
+    });
+    vide.layout.xaxis = Object.assign({}, vide.layout.xaxis, { range: plein.xaxis.range.slice(), autorange: false });
+    return window.Plotly.react(el._zone, vide.data, vide.layout, CONFIG);
+  }
+  function pousserBarres(el) {
+    var f = el._fig;
+    return window.Plotly.animate(el._zone, {
+      data: f.data.map(function (t) { return t.type === 'bar' ? { x: t.x } : {}; }),
+      traces: f.data.map(function (_, i) { return i; })
+    }, { transition: { duration: 900, easing: 'cubic-out' }, frame: { duration: 900, redraw: false } })
+      .then(function () { return window.Plotly.react(el._zone, f.data, f.layout, CONFIG); });
+  }
+  // Courbes (tendance) : chaque ligne se trace de gauche à droite, les points s'allument au passage
+  // du trait, puis les bandes d'incertitude apparaissent en fondu.
+  var TRACE = 1600; // ms
+  function dessinerCourbes(zone) {
+    var lignes = zone.querySelectorAll('.scatterlayer .js-line');
+    var bandes = zone.querySelectorAll('.scatterlayer .js-fill');
+    var points = zone.querySelectorAll('.scatterlayer .points');
+    Array.prototype.forEach.call(lignes, function (p) {
+      var l = p.getTotalLength ? p.getTotalLength() : 0;
+      if (!l) return;
+      p.style.transition = 'none';
+      p.style.strokeDasharray = l + ' ' + l;
+      p.style.strokeDashoffset = String(l);
+    });
+    Array.prototype.forEach.call(bandes, function (b) { b.style.transition = 'none'; b.style.opacity = '0'; });
+    Array.prototype.forEach.call(points, function (g) {
+      var pts = g.querySelectorAll('path.point'), n = pts.length;
+      Array.prototype.forEach.call(pts, function (pt, k) {
+        pt.style.transition = 'none'; pt.style.opacity = '0';
+        pt.dataset.delai = String(n > 1 ? Math.round(k / (n - 1) * TRACE) : 0);
+      });
+    });
+    void zone.offsetWidth; // applique l'état de départ avant les transitions
+    Array.prototype.forEach.call(lignes, function (p) {
+      p.style.transition = 'stroke-dashoffset ' + TRACE + 'ms linear';
+      p.style.strokeDashoffset = '0';
+    });
+    Array.prototype.forEach.call(zone.querySelectorAll('.scatterlayer path.point'), function (pt) {
+      pt.style.transition = 'opacity .25s ease-out ' + pt.dataset.delai + 'ms';
+      pt.style.opacity = '1';
+    });
+    Array.prototype.forEach.call(bandes, function (b) {
+      b.style.transition = 'opacity .8s ease-out ' + (TRACE - 300) + 'ms';
+      b.style.opacity = '1';
+    });
+  }
+
   function construire() {
     bloc.hidden = false;
     Array.prototype.forEach.call(bloc.querySelectorAll('[data-ml]'), function (el) {
@@ -115,8 +189,9 @@
       if (part.matrice) {
         var mt = tableau(part.matrice);
         el.insertBefore(mt, el.firstChild);
-        if (!calme) { mt.style.opacity = '0'; mt.style.transform = 'translateY(12px)'; }
         el._zone = mt;
+        el._type = 'matrice';
+        if (!calme) cacherCellules(mt);
         return;
       }
       var zone = document.createElement('div');
@@ -127,9 +202,13 @@
         f.layout.font = Object.assign({}, f.layout.font, { size: 10 });
         f.layout.margin = { l: 4, r: 8, t: 80, b: 30 };
       }
-      if (!calme) { zone.style.opacity = '0'; zone.style.transform = 'translateY(12px)'; }
-      window.Plotly.react(zone, f.data, f.layout, CONFIG);
       el._zone = zone;
+      el._fig = f;
+      el._type = f.data.some(function (t) { return t.type === 'bar'; }) ? 'barres' : 'courbes';
+      if (!calme) zone.style.opacity = '0';
+      el._pret = window.Plotly.react(zone, f.data, f.layout, CONFIG).then(function () {
+        if (!calme && el._type === 'barres') return barresAZero(el);
+      });
     });
     var chiffres = bloc.querySelector('.ml-chiffres');
     if (chiffres) chiffres.textContent = nb(D.offres) + ' offres analysées (doublons retirés). Modèles réentraînés le ' +
@@ -137,8 +216,12 @@
     if (calme) return;
     var apparaitre = function (el) {
       if (!el._zone) return;
-      el._zone.style.transition = 'opacity .7s ease-out, transform .7s cubic-bezier(.2,.8,.2,1)';
-      el._zone.style.opacity = '1'; el._zone.style.transform = 'none';
+      if (el._type === 'matrice') return remplirCellules(el._zone);
+      (el._pret || Promise.resolve()).then(function () {
+        el._zone.style.opacity = '1';
+        if (el._type === 'barres') return pousserBarres(el);
+        dessinerCourbes(el._zone);
+      });
     };
     if (!('IntersectionObserver' in window)) { Array.prototype.forEach.call(bloc.querySelectorAll('[data-ml]'), apparaitre); return; }
     var vigie = new IntersectionObserver(function (es) {
