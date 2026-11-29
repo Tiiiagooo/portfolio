@@ -445,6 +445,7 @@ html[data-theme="labo"] .sombre .col-label { background: #1C2747; color: #C7D3F5
 html[data-theme="labo"] .sombre .statut.en-cours { color: #FACC15; background: #171717; box-shadow: inset 0 0 0 1px #333333; }
 html[data-theme="labo"] .marche-filtres button { background: #171717; border-color: #333333; }
 html[data-theme="labo"] .marche-filtres button[aria-pressed="true"] { background: #6F8FE0; color: #0A0A0A; border-color: #6F8FE0; }
-html[data-theme="labo"] .marche-pdf { background: #FACC15; color: #0A0A0A; }
-html[data-theme="labo"] .marche-pdf:hover { background: #EAB308; color: #0A0A0A; }
+/* Bouton PDF : accent sarcelle du site (le jaune reste réservé aux graphiques) */
+html[data-theme="labo"] .marche-pdf { background: var(--bleu); color: #fff; }
+html[data-theme="labo"] .marche-pdf:hover { background: var(--bleu-fonce); color: #fff; }
 html[data-theme="labo"] .marche-conclusion p { border-left-color: #FACC15; }

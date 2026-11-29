@@ -160,9 +160,26 @@
     chargerPlotly().then(construire).catch(function () { bloc.hidden = true; }); // Plotly injoignable
   }
 
-  if (!('IntersectionObserver' in window)) { demarrer(); return; }
-  var obs = new IntersectionObserver(function (entrees) {
-    if (entrees.some(function (e) { return e.isIntersecting; })) { obs.disconnect(); demarrer(); }
-  }, { rootMargin: '600px 0px' });
-  obs.observe(bloc.closest('section') || bloc);
+  // Chargement : dès que la page a fini de s'afficher (en tâche de fond, sans ralentir l'arrivée),
+  // pour que les graphiques soient déjà dessinés quand on atteint la section.
+  // Si le visiteur arrive plus tôt sur la section (lien #data d'un CV), on lance tout de suite.
+  var lance = false, obs = null;
+  function lancerUneFois() {
+    if (lance) return;
+    lance = true;
+    if (obs) obs.disconnect();
+    demarrer();
+  }
+  function auRepos() {
+    if (window.requestIdleCallback) window.requestIdleCallback(lancerUneFois, { timeout: 2500 });
+    else setTimeout(lancerUneFois, 800);
+  }
+  if (document.readyState === 'complete') auRepos();
+  else window.addEventListener('load', auRepos);
+  if ('IntersectionObserver' in window) {
+    obs = new IntersectionObserver(function (entrees) {
+      if (entrees.some(function (e) { return e.isIntersecting; })) lancerUneFois();
+    }, { rootMargin: '600px 0px' });
+    obs.observe(bloc.closest('section') || bloc);
+  }
 })();
