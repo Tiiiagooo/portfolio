@@ -69,7 +69,7 @@
 
   // ------------------------------------------------------------ sections vues (une fois par chargement)
   var SECTIONS = {
-    parcours: 'parcours', projets: 'projets', agent: 'agent', marche: 'data',
+    parcours: 'parcours', projets: 'projets', agent: 'agent', marche: 'data', ml: 'ml',
     kriolu: 'kriolu', memoire: 'memoire', paroles: 'paroles', autres: 'autres', contact: 'contact'
   };
   if ('IntersectionObserver' in window) {
@@ -104,6 +104,9 @@
     var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
     if (!a) return;
     var href = a.getAttribute('href') || '';
+    // Bloc « Ce que je peux apporter à votre équipe » (accueil) : quelle promesse attire le clic
+    var APPORTS = { '#demo-agent': 'agent', '#data': 'data', '#kriolu': 'kriolu', '#ml': 'ml' };
+    if (a.closest('.apport') && APPORTS[href]) { envoyer('apport:' + APPORTS[href]); return; }
     if (a.classList.contains('marche-pdf')) {
       // Le nom du fichier téléchargé est « marche-data-ia-<filtre>.pdf » (js/marche.js).
       var m = (a.getAttribute('download') || '').match(/^marche-data-ia-([a-z0-9_-]{1,40})\.pdf$/);

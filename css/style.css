@@ -449,3 +449,39 @@ html[data-theme="labo"] .marche-filtres button[aria-pressed="true"] { background
 html[data-theme="labo"] .marche-pdf { background: var(--bleu); color: #fff; }
 html[data-theme="labo"] .marche-pdf:hover { background: var(--bleu-fonce); color: #fff; }
 html[data-theme="labo"] .marche-conclusion p { border-left-color: #FACC15; }
+
+/* Projet ML (js/ml.js, données data/ml/ml.js) : cartes blanches, graphiques sur la palette du site */
+.ml-graphes { margin-top: 40px; }
+.ml-graphes[hidden] { display: none; }
+.ml-chiffres { color: var(--encre); font-family: var(--titre); font-size: 1.1rem; margin: 0 0 16px; }
+.ml-grille { display: grid; grid-template-columns: 1fr; gap: 20px; }
+@media (min-width: 900px) { .ml-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.ml-graphe { margin: 0; padding: 14px 12px 16px; background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; min-width: 0; }
+.ml-graphe figcaption { margin: 10px 6px 0; color: var(--texte); font-size: .92rem; line-height: 1.6; }
+.ml-graphe figcaption b { display: block; color: var(--bleu); font-family: var(--titre); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+.ml-note { color: var(--discret); font-size: .85rem; margin: 14px 0 0; }
+.ml-titre { margin: 4px 6px 0; color: var(--encre); font-size: 1rem; }
+.ml-sous-titre { margin: 2px 6px 12px; color: var(--discret); font-size: .78rem; }
+.ml-defile { overflow-x: auto; }
+.ml-matrice table { border-collapse: separate; border-spacing: 2px; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.ml-matrice th { font-weight: 500; color: var(--texte); text-align: right; padding: 4px 8px 4px 2px; white-space: nowrap; }
+.ml-matrice thead th { text-align: center; vertical-align: bottom; white-space: normal; min-width: 44px; max-width: 80px; padding: 0 2px 6px; line-height: 1.25; }
+.ml-matrice thead th:first-child { text-align: right; color: var(--discret); font-size: .72rem; }
+.ml-matrice td { text-align: center; padding: 8px 4px; border-radius: 4px; min-width: 40px; }
+.ml-matrice td.ml-rare { color: var(--discret); background: var(--fond); }
+@media (min-width: 900px) { .ml-large { grid-column: 1 / -1; } }
+.ml-matrice tbody th, .ml-matrice thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+@media (max-width: 600px) { .ml-matrice tbody th { white-space: normal; min-width: 110px; max-width: 140px; font-size: .72rem; } }
+
+/* Accueil : « Ce que je peux apporter à votre équipe », 4 liens vers les projets */
+.apport { max-width: 720px; }
+.apport-titre { font: 600 .8rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--bleu); margin: 0 0 10px; }
+.apport ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--bordure); }
+.apport li { border-bottom: 1px solid var(--bordure); }
+.apport a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 12px 4px; min-height: 44px; color: var(--encre); text-decoration: none; }
+.apport-quoi { font-weight: 600; }
+.apport-quoi::before { content: "→"; color: var(--bleu); margin-right: 10px; }
+.apport-voir { color: var(--bleu); font-size: .9rem; white-space: nowrap; }
+.apport a:hover .apport-voir, .apport a:focus-visible .apport-voir { text-decoration: underline; }
+.apport a:hover { background: var(--surface); }
+.apport a:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }

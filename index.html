@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 <!-- Sans JavaScript, l'intro ne s'affiche pas et la page est visible tout de suite -->
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -50,7 +50,17 @@
 <section id="accueil" class="hero">
   <p class="recherche" style="--i:0"><span class="point" aria-hidden="true"></span>Je cherche un poste en NLP, LLM ou data · disponible rapidement</p>
   <h1 style="--i:1">Informaticien et linguiste.</h1>
-  <p class="chapo" style="--i:2"><strong>Je conçois des outils autour du langage et des données.</strong> Diplômé du Master Langue et Informatique de Sorbonne Université, j'ai construit un outil d'annotation pour un laboratoire du CNRS, un pipeline NLP chez EDF R&amp;D, des chaînes de données et des tableaux de bord Power BI chez Bergerat Rent (Caterpillar), et je développe aujourd'hui un agent LLM pour un client en gestion locative.</p>
+  <p class="chapo" style="--i:2"><strong>Je conçois des outils autour du langage et des données.</strong> Master Langue et Informatique de Sorbonne Université · passé par EDF R&amp;D, Carrefour et Bergerat Rent (Caterpillar).</p>
+
+  <div class="apport" style="--i:3">
+    <h2 class="apport-titre">Ce que je peux apporter à votre équipe</h2>
+    <ul>
+      <li><a href="#demo-agent"><span class="apport-quoi">Développer un agent IA fiable</span><span class="apport-voir">Voir l'agent en démo</span></a></li>
+      <li><a href="#data"><span class="apport-quoi">Analyser un marché avec SQL et des tableaux de bord</span><span class="apport-voir">Voir l'étude du marché</span></a></li>
+      <li><a href="#kriolu"><span class="apport-quoi">Outiller des linguistes avec le NLP</span><span class="apport-voir">Voir le projet kriolu</span></a></li>
+      <li><a href="#ml"><span class="apport-quoi">Classer, segmenter et prédire avec le machine learning</span><span class="apport-voir">Voir le projet ML</span></a></li>
+    </ul>
+  </div>
 
   <div class="actions" style="--i:4">
     <a class="btn" href="assets/CV_Tiago_de_Carvalho_Bene.pdf" download>Télécharger mon CV</a>
@@ -125,10 +135,11 @@
     <ol class="sommaire">
       <li><a href="#agent"><span class="som-num">01</span><span class="som-titre">Agent IA de gestion locative</span><span class="som-domaine">LLM</span><span class="statut en-cours">En cours</span></a></li>
       <li><a href="#marche"><span class="som-num">02</span><span class="som-titre">Le marché data et IA en France, en chiffres</span><span class="som-domaine">Data · BI · SQL</span><span class="statut en-cours">En cours</span></a></li>
-      <li><a href="#kriolu"><span class="som-num">03</span><span class="som-titre">Pré-annotation du kriolu (capverdien)</span><span class="som-domaine">NLP</span><span class="statut en-cours">En cours</span></a></li>
-      <li><a href="#memoire"><span class="som-num">04</span><span class="som-titre">Les lieux de Paris dans la chanson</span><span class="som-domaine">NLP</span><span class="statut termine">Terminé</span></a></li>
-      <li><a href="#paroles"><span class="som-num">05</span><span class="som-titre">Génération de paroles</span><span class="som-domaine">LLM</span><span class="statut en-cours">En cours</span></a></li>
-      <li><a href="#autres"><span class="som-num">06</span><span class="som-titre">Autres projets</span><span class="som-domaine">Web · Data</span><span></span></a></li>
+      <li><a href="#ml"><span class="som-num">03</span><span class="som-titre">Ce que le machine learning dit des offres</span><span class="som-domaine">ML</span><span class="statut en-cours">En cours</span></a></li>
+      <li><a href="#kriolu"><span class="som-num">04</span><span class="som-titre">Pré-annotation du kriolu (capverdien)</span><span class="som-domaine">NLP</span><span class="statut en-cours">En cours</span></a></li>
+      <li><a href="#memoire"><span class="som-num">05</span><span class="som-titre">Les lieux de Paris dans la chanson</span><span class="som-domaine">NLP</span><span class="statut termine">Terminé</span></a></li>
+      <li><a href="#paroles"><span class="som-num">06</span><span class="som-titre">Génération de paroles</span><span class="som-domaine">LLM</span><span class="statut en-cours">En cours</span></a></li>
+      <li><a href="#autres"><span class="som-num">07</span><span class="som-titre">Autres projets</span><span class="som-domaine">Web · Data</span><span></span></a></li>
     </ol>
   </div>
 </section>
@@ -255,10 +266,59 @@
   </div>
 </section>
 
+<section id="ml" class="projet apparait">
+  <div class="projet-inner">
+    <div class="proj-tete">
+      <p class="proj-meta"><span class="proj-num">03</span><span class="proj-domaine">Machine learning · scikit-learn</span><span class="statut en-cours">En cours</span></p>
+      <h3>Ce que le machine learning dit des offres data et IA</h3>
+      <p class="proj-resume">La suite de l'étude de marché : les mêmes offres, cette fois avec trois modèles. Une classification, un clustering et une prédiction, évalués honnêtement, avec leurs limites.</p>
+    </div>
+    <div class="dmt">
+      <div class="col">
+        <p class="col-label">1 · Données</p>
+        <ul>
+          <li>Les offres collectées par JobScout, doublons retirés. Seule la table des offres est lue : jamais le suivi de mes candidatures.</li>
+          <li>Les outils cités et le type de poste sont repérés avec les mêmes règles que l'étude de marché (environ 140 outils : Python, SQL, PyTorch, Power BI…).</li>
+          <li>Seuls des agrégats sont publiés : ni texte d'offre, ni nom d'entreprise, rien sous 5 offres.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <p class="col-label">2 · Méthode</p>
+        <ul>
+          <li>Classification : TF-IDF et régression logistique, validation croisée à 5 plis, F1 macro.</li>
+          <li>Clustering : K-means sur les outils cités, choix du nombre de groupes par le score de silhouette.</li>
+          <li>Prédiction : régression ridge sur le salaire affiché, erreur moyenne en euros, intervalles par bootstrap.</li>
+          <li>Tendance : régression logistique contrôlée par le site de publication et le type de poste.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <p class="col-label">3 · Tâche</p>
+        <ul>
+          <li>Le texte d'une offre suffit-il à deviner le métier ?</li>
+          <li>Quels profils de compétences se dégagent, au-delà des intitulés ?</li>
+          <li>Qu'est-ce qui fait varier le salaire affiché : les outils, ou le reste ?</li>
+          <li>La demande en programmation baisse-t-elle vraiment ?</li>
+        </ul>
+      </div>
+    </div>
+    <!-- Graphiques : data/ml/ml.js, généré par JobScout (scripts/ml/pipeline.py). Sans données, le bloc reste masqué. -->
+    <div class="ml-graphes" hidden>
+      <p class="ml-chiffres"></p>
+      <div class="ml-grille">
+        <figure class="ml-graphe" data-ml="classification" aria-label="Type de poste prédit d'après le texte, comparé à l'intitulé"><figcaption><b>Classification</b><span class="ml-resultat"></span></figcaption></figure>
+        <figure class="ml-graphe" data-ml="salaires" aria-label="Ce qui fait varier le salaire affiché"><figcaption><b>Prédiction</b><span class="ml-resultat"></span></figcaption></figure>
+        <figure class="ml-graphe ml-large" data-ml="clustering" aria-label="Profils de compétences trouvés par K-means"><figcaption><b>Clustering</b><span class="ml-resultat"></span></figcaption></figure>
+        <figure class="ml-graphe ml-large" data-ml="tendance" aria-label="Familles d'outils citées, semaine par semaine"><figcaption><b>Tendance</b><span class="ml-resultat"></span></figcaption></figure>
+      </div>
+      <p class="ml-note">Le type de poste « vrai » est déduit de l'intitulé par des règles : le modèle apprend donc à retrouver ces règles à partir du texte, pas un avis d'expert. Salaires : offres en France, en CDI ou CDD, avec un salaire annuel affiché (milieu de la fourchette). Un effet sur le salaire est une association, pas une cause.</p>
+    </div>
+  </div>
+</section>
+
 <section id="kriolu" class="projet alt apparait">
   <div class="projet-inner">
     <div class="proj-tete">
-      <p class="proj-meta"><span class="proj-num">03</span><span class="proj-domaine">NLP · langue peu dotée</span><span class="statut en-cours">En cours</span></p>
+      <p class="proj-meta"><span class="proj-num">04</span><span class="proj-domaine">NLP · langue peu dotée</span><span class="statut en-cours">En cours</span></p>
       <h3>Pré-annotation du kriolu (capverdien)</h3>
       <p class="proj-resume">Un outil Python qui pré-remplit la glose et la catégorie grammaticale de fichiers ELAN, que le linguiste n'a plus qu'à corriger. En collaboration avec le LLACAN (CNRS, INALCO).</p>
     </div>
@@ -293,7 +353,7 @@
 <section id="memoire" class="projet apparait">
   <div class="projet-inner">
     <div class="proj-tete">
-      <p class="proj-meta"><span class="proj-num">04</span><span class="proj-domaine">NLP · mémoire de Master</span><span class="statut termine">Terminé</span></p>
+      <p class="proj-meta"><span class="proj-num">05</span><span class="proj-domaine">NLP · mémoire de Master</span><span class="statut termine">Terminé</span></p>
       <h3>Les lieux de Paris dans la chanson</h3>
       <p class="proj-resume">Où se situent les lieux d'Île-de-France cités dans les chansons françaises, et comment cette géographie change-t-elle dans le temps ?</p>
     </div>
@@ -341,7 +401,7 @@
 <section id="paroles" class="projet alt apparait">
   <div class="projet-inner">
     <div class="proj-tete">
-      <p class="proj-meta"><span class="proj-num">05</span><span class="proj-domaine">LLM · fine-tuning</span><span class="statut en-cours">En cours</span></p>
+      <p class="proj-meta"><span class="proj-num">06</span><span class="proj-domaine">LLM · fine-tuning</span><span class="statut en-cours">En cours</span></p>
       <h3>Génération de paroles</h3>
       <p class="proj-resume">Un GPT-2 français entraîné à écrire des paroles de chanson. Projet de recherche non commercial : seuls la méthode et les résultats sont présentés, aucune parole n'est publiée ici.</p>
     </div>
@@ -378,7 +438,7 @@
 
 <section id="autres" class="projet apparait">
   <div class="projet-inner">
-    <div class="proj-tete"><p class="proj-meta"><span class="proj-num">06</span></p><h3>Autres projets</h3></div>
+    <div class="proj-tete"><p class="proj-meta"><span class="proj-num">07</span></p><h3>Autres projets</h3></div>
     <div class="minis">
       <article class="mini">
         <div class="mini-tete"><h4>JobScout et générateur de CV</h4><span class="statut en-cours">En cours</span></div>
@@ -425,10 +485,12 @@
 <script src="js/intro.js"></script>
 <script src="js/parcours.js?v=2"></script>
 <!-- Mesure d'audience sans cookie (js/mesure.js) : data-url = adresse du Worker « compteur-portfolio ». -->
-<script src="js/mesure.js?v=3" data-url="https://compteur-portfolio.tiiiagooo.workers.dev" defer></script>
+<script src="js/mesure.js?v=4" data-url="https://compteur-portfolio.tiiiagooo.workers.dev" defer></script>
 <script src="js/demo.js?v=2" defer></script>
 <script src="data/marche/marche.js" defer></script>
 <script src="js/marche.js?v=5" defer></script>
+<script src="data/ml/ml.js" defer></script>
+<script src="js/ml.js?v=1" defer></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=demoTurnstilePret" async defer></script>
 </body>
 </html>
