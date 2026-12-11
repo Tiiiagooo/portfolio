@@ -460,6 +460,20 @@ html[data-theme="labo"] .marche-conclusion p { border-left-color: #FACC15; }
 .ml-graphe figcaption { margin: 10px 6px 0; color: var(--texte); font-size: .92rem; line-height: 1.6; }
 .ml-graphe figcaption b { display: block; color: var(--bleu); font-family: var(--titre); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
 .ml-note { color: var(--discret); font-size: .85rem; margin: 14px 0 0; }
+.ml-carte { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--bordure); }
+/* Bouton « Comment lire ce graphique » sous un graphique ML */
+.ml-plus { margin-top: 10px; }
+.ml-plus summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--bordure); border-radius: 999px; color: var(--bleu); font-size: .85rem; font-weight: 600; }
+.ml-plus summary::-webkit-details-marker { display: none; }
+.ml-plus summary::before { content: "+"; font-size: 1.1rem; line-height: 1; }
+.ml-plus[open] summary::before { content: "−"; }
+.ml-plus summary:hover { border-color: var(--bleu); }
+.ml-plus-corps { margin-top: 10px; padding: 4px 0 2px 14px; border-left: 3px solid var(--bleu-clair); font-size: .9rem; line-height: 1.6; }
+.ml-plus-corps p { margin: 0 0 8px; }
+.ml-plus-corps .ml-plus-titre { margin: 12px 0 4px; color: var(--encre); font-weight: 600; }
+.ml-plus-corps .ml-plus-titre:first-child { margin-top: 0; }
+.ml-plus-corps ul { margin: 0 0 8px; padding-left: 18px; }
+.ml-plus-corps li { margin-bottom: 4px; }
 .ml-titre { margin: 4px 6px 0; color: var(--encre); font-size: 1rem; }
 .ml-sous-titre { margin: 2px 6px 12px; color: var(--discret); font-size: .78rem; }
 .ml-defile { overflow-x: auto; }

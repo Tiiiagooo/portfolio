@@ -286,7 +286,7 @@
         <p class="col-label">2 · Méthode</p>
         <ul>
           <li>Classification : TF-IDF et régression logistique, validation croisée à 5 plis, F1 macro.</li>
-          <li>Clustering : K-means sur les outils cités, choix du nombre de groupes par le score de silhouette.</li>
+          <li>Clustering : K-means sur les outils cités. 6 groupes retenus pour rester lisibles : le score de silhouette reste faible quel que soit leur nombre, il ne désigne donc pas de nombre clairement meilleur.</li>
           <li>Prédiction : régression ridge sur le salaire affiché, erreur moyenne en euros, intervalles par bootstrap.</li>
           <li>Tendance : régression logistique contrôlée par le site de publication et le type de poste.</li>
         </ul>
@@ -306,7 +306,7 @@
       <p class="ml-chiffres"></p>
       <div class="ml-grille">
         <figure class="ml-graphe" data-ml="classification" aria-label="Type de poste prédit d'après le texte, comparé à l'intitulé"><figcaption><b>Classification</b><span class="ml-resultat"></span></figcaption></figure>
-        <figure class="ml-graphe" data-ml="salaires" aria-label="Ce qui fait varier le salaire affiché"><figcaption><b>Prédiction</b><span class="ml-resultat"></span></figcaption></figure>
+        <figure class="ml-graphe" data-ml="salaires" aria-label="Ce qui fait varier le salaire affiché"><figcaption><b>Prédiction du salaire</b><span class="ml-resultat"></span></figcaption></figure>
         <figure class="ml-graphe ml-large" data-ml="clustering" aria-label="Profils de compétences trouvés par K-means"><figcaption><b>Clustering</b><span class="ml-resultat"></span></figcaption></figure>
         <figure class="ml-graphe ml-large" data-ml="tendance" aria-label="Familles d'outils citées, semaine par semaine"><figcaption><b>Tendance</b><span class="ml-resultat"></span></figcaption></figure>
       </div>

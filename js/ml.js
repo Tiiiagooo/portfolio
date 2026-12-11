@@ -23,6 +23,8 @@
   function nb(x) { return Number(x).toLocaleString('fr-FR'); }
   function pct(x) { return nb(Math.round(x)) + ' %'; }
   function signe(x) { return (x > 0 ? '+' : '') + nb(Math.round(x * 10) / 10) + ' %'; }
+  function euros(x) { return (x > 0 ? '+' : x < 0 ? '-' : '') + nb(Math.round(Math.abs(x) / 100) * 100) + ' €'; }
+  function net(e) { return e.bas > 0 || e.haut < 0; } // intervalle qui ne contient pas 0
 
   // Résultats rédigés à partir des chiffres : ils restent justes quand les données changent.
   var textes = {
@@ -46,7 +48,7 @@
       var top = ctx.slice().sort(function (a, b) { return b.effet - a.effet; })[0];
       var t = 'Sur ' + nb(s.offres) + ' offres en France qui affichent un salaire annuel (médiane ' + nb(s.mediane) + ' €), le modèle se trompe en moyenne de ' +
         nb(s.erreur_modele) + ' €, contre ' + nb(s.erreur_reference) + ' € en répondant toujours la médiane (' + s.gain + ' % d\'erreur en moins). ';
-      if (maxAbs(ctx) > maxAbs(out)) t += 'Le lieu, le niveau et le type de poste pèsent plus que les outils (le plus fort : « ' + top.variable + ' », ' + signe(top.effet) + ').';
+      if (maxAbs(ctx) > maxAbs(out)) t += 'Le lieu, le niveau et le type de poste pèsent plus que les outils (le plus fort : « ' + top.variable + ' », ' + signe(top.effet) + ', soit environ ' + euros(s.mediane * top.effet / 100) + ' sur un salaire de ' + nb(s.mediane) + ' €).';
       return t;
     },
     tendance: function (t) {
@@ -59,6 +61,89 @@
       return s;
     }
   };
+
+  // « Comment lire ce graphique » : explications détaillées, rédigées elles aussi à partir des
+  // chiffres. Chaque partie : un titre et des paragraphes ou une liste (tableau de chaînes).
+  var explications = {
+    salaires: function (s) {
+      var nets = s.effets.filter(net);
+      var montants = function (l) {
+        return l.map(function (e) { return '« ' + e.variable + ' » : ' + signe(e.effet) + ', soit environ ' + euros(s.mediane * e.effet / 100); });
+      };
+      var hauts = nets.filter(function (e) { return e.effet > 0; }).sort(function (a, b) { return b.effet - a.effet; }).slice(0, 4);
+      var bas = nets.filter(function (e) { return e.effet < 0; }).sort(function (a, b) { return a.effet - b.effet; }).slice(0, 2);
+      var fragile = nets.filter(function (e) { return e.groupe === 'outil'; }).sort(function (a, b) { return a.n - b.n; })[0];
+      var parties = [
+        ['Ce que fait le modèle', [
+          'Il estime le salaire annuel d\'une offre à partir de ce qu\'elle contient : les outils cités (Python, SQL, Docker…) et le contexte (type de poste, poste senior ou lead, années d\'expérience demandées, Île-de-France ou non). C\'est une régression ridge : une régression linéaire qui limite le poids de chaque critère pour éviter de surapprendre.',
+          'Sur ' + nb(s.offres) + ' offres, il se trompe en moyenne de ' + nb(s.erreur_modele) + ' €. En répondant toujours la médiane (' + nb(s.mediane) + ' €), l\'erreur serait de ' + nb(s.erreur_reference) + ' € : le modèle fait ' + s.gain + ' % d\'erreur en moins. C\'est un gain réel mais modeste : une grande partie du salaire dépend de choses que l\'offre ne dit pas.'
+        ]],
+        ['Comment lire une barre', [
+          'Le graphique ne montre pas des salaires prédits, mais ce qui fait monter ou baisser la prédiction. Chaque barre est un critère ; sa longueur indique de combien le salaire change quand l\'offre présente ce critère, à autres critères égaux. À droite : plus haut. À gauche : plus bas.',
+          'Les petits traits noirs donnent l\'intervalle à 90 % : on réentraîne le modèle de nombreuses fois sur des tirages au hasard des offres (bootstrap) et on regarde jusqu\'où l\'effet varie. Une barre grise a un intervalle qui contient 0 : on ne peut pas dire dans quel sens va l\'effet.',
+          nets.length + ' critères sur ' + s.effets.length + ' testés ont un effet net. Le graphique les montre, avec tous les types de poste pour pouvoir les comparer.'
+        ]],
+        ['En euros, sur un salaire de ' + nb(s.mediane) + ' €', montants(hauts).concat(montants(bas))],
+        ['Les limites', [
+          'Un effet est une association, pas une cause : un outil associé à un salaire plus bas signale souvent un type de poste ou d\'entreprise moins bien payé, pas l\'outil lui-même.',
+          'Seules les offres qui affichent leur salaire sont prises en compte ; les entreprises qui l\'affichent ne ressemblent pas forcément aux autres.'
+        ].concat(fragile ? ['Certains effets reposent sur peu d\'offres : « ' + fragile.variable + ' » n\'en compte que ' + nb(fragile.n) + ', d\'où un intervalle large (' + signe(fragile.bas) + ' à ' + signe(fragile.haut) + ').'] : [])]
+      ];
+      parties[2].liste = true;
+      return parties;
+    },
+    clustering: function (k) {
+      var sils = Object.keys(k.silhouette).map(Number).sort(function (a, b) { return a - b; });
+      var valeurs = sils.map(function (x) { return k.silhouette[x]; });
+      var marque = k.profils.slice().sort(function (a, b) { return b.outils[0].part - a.outils[0].part; })[0];
+      var parties = [
+        ['Ce que fait K-means', [
+          'L\'algorithme regroupe les offres qui citent les mêmes outils, sans connaître leur intitulé. Il travaille sur ' + nb(k.offres) + ' offres qui citent au moins 3 outils et forme ' + k.k + ' groupes : les « profils ».'
+        ]],
+        ['Comment lire le tableau', [
+          'Une ligne est un profil, avec son nombre d\'offres entre parenthèses. Une colonne est un outil. Chaque case donne la part des offres du profil qui citent cet outil : plus la case est foncée, plus l\'outil est fréquent dans ce profil. Un point (·) signale moins de ' + D.seuil + ' offres.',
+          'Exemple : dans le profil « ' + marque.nom + ' » (' + nb(marque.offres) + ' offres), ' + pct(marque.outils[0].part) + ' des offres citent ' + marque.outils[0].outil + ' et ' + pct(marque.outils[1].part) + ' citent ' + marque.outils[1].outil + '.',
+          'Le nom d\'un profil reprend les outils qui le distinguent le plus des autres. Ce ne sont pas toujours les plus cités : Python, par exemple, est présent dans presque tous les profils.'
+        ]],
+        ['Les types de poste dans chaque profil', k.profils.map(function (p) {
+          return '« ' + p.nom + ' » : ' + p.postes.map(function (x) { return pct(x.part) + ' ' + x.poste; }).join(', ');
+        })],
+        ['À quel point les profils sont nets', [
+          'Le score de silhouette mesure si chaque offre est bien plus proche de son groupe que des autres : 1 pour des groupes bien séparés, 0 pour des groupes qui se chevauchent. Entre ' + sils[0] + ' et ' + sils[sils.length - 1] + ' groupes, il reste entre ' + nb(Math.min.apply(null, valeurs)) + ' et ' + nb(Math.max.apply(null, valeurs)) + '.',
+          'Ces scores sont faibles : les profils sont des tendances, pas des cases étanches. Beaucoup d\'offres mélangent plusieurs profils, par exemple un poste IA qui demande aussi du cloud et du CI/CD.',
+          'Le score monte un peu avec le nombre de groupes, sans qu\'aucun nombre ne se détache : ' + k.k + ' groupes ont été retenus parce qu\'ils restent lisibles et donnent des profils faciles à nommer.'
+        ]]
+      ];
+      if (k.carte) parties.splice(2, 0, ['Comment lire la carte', [
+        'Chaque bulle est un profil ; sa taille suit son nombre d\'offres. Les bulles proches sont des profils qui demandent des outils proches.',
+        'La position vient d\'une projection : on résume les ~140 outils en deux axes (ACP), qui gardent ensemble ' + pct(k.carte.variance[0] + k.carte.variance[1]) + ' de l\'information. Les distances sont donc approximatives : le tableau donne les chiffres exacts.',
+        'Axe horizontal : ' + k.carte.axes[0] + '. Axe vertical : ' + k.carte.axes[1] + '.'
+      ]]);
+      parties[2].liste = true;
+      return parties;
+    }
+  };
+  function bloc_plus(parties) {
+    var d = document.createElement('details');
+    d.className = 'ml-plus';
+    var s = document.createElement('summary');
+    s.textContent = 'Comment lire ce graphique';
+    var corps = document.createElement('div');
+    corps.className = 'ml-plus-corps';
+    parties.forEach(function (p) {
+      var h = document.createElement('p'); h.className = 'ml-plus-titre'; h.textContent = p[0];
+      corps.appendChild(h);
+      if (p.liste) {
+        var ul = document.createElement('ul');
+        p[1].forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+        corps.appendChild(ul);
+      } else {
+        p[1].forEach(function (t) { var x = document.createElement('p'); x.textContent = t; corps.appendChild(x); });
+      }
+    });
+    d.appendChild(s); d.appendChild(corps);
+    return d;
+  }
 
   // Matrices (classification, clustering) : un vrai tableau HTML, lisible au clavier et par
   // un lecteur d'écran ; la couleur suit une seule teinte, du clair (0 %) au foncé (100 %).
@@ -103,6 +188,61 @@
     t.appendChild(tbody); defile.appendChild(t);
     bloc.appendChild(h); bloc.appendChild(st); bloc.appendChild(defile);
     return bloc;
+  }
+
+  // Carte des profils (clustering) : une bulle par profil, placée par ACP de son centre.
+  // Données attendues : clustering.carte = { variance: [%, %], axes: [texte, texte],
+  //   points: [{ nom, x, y }] } ; le nombre d'offres vient de clustering.profils.
+  function carte(el, k) {
+    var c = k.carte, par = {};
+    k.profils.forEach(function (p) { par[p.nom] = p; });
+    var pts = c.points.filter(function (p) { return par[p.nom]; });
+    var n = pts.map(function (p) { return par[p.nom].offres; });
+    var mixte = function (p) { return (par[p.nom].postes[0] || {}).poste === 'Autres métiers'; };
+    var etroit = el.clientWidth < 560;
+    var zone = document.createElement('div');
+    zone.className = 'ml-carte';
+    var titre = document.createElement('p'); titre.className = 'ml-titre'; titre.textContent = 'Carte des profils : qui ressemble à qui';
+    var st = document.createElement('p'); st.className = 'ml-sous-titre';
+    st.textContent = 'taille = nombre d\'offres · position approximative (projection ACP) · gris = profil surtout hors métiers de la data';
+    var trace = document.createElement('div');
+    zone.appendChild(titre); zone.appendChild(st); zone.appendChild(trace);
+    el.insertBefore(zone, el.querySelector('figcaption'));
+    var data = [{
+      type: 'scatter', mode: 'markers+text',
+      x: pts.map(function (p) { return p.x; }), y: pts.map(function (p) { return p.y; }),
+      text: pts.map(function (p) { return p.nom; }),
+      textposition: pts.map(function (p, i) { return i % 2 ? 'bottom center' : 'top center'; }),
+      textfont: { size: etroit ? 10 : 12, color: '#334155' },
+      customdata: pts.map(function (p) {
+        var q = par[p.nom];
+        return [q.offres, q.postes.map(function (x) { return pct(x.part) + ' ' + x.poste; }).join('<br>')];
+      }),
+      hovertemplate: '<b>%{text}</b><br>%{customdata[0]} offres<br><br>%{customdata[1]}<extra></extra>',
+      marker: {
+        size: n, sizemode: 'area', sizeref: 2 * Math.max.apply(null, n) / Math.pow(etroit ? 44 : 64, 2),
+        color: pts.map(function (p) { return mixte(p) ? '#94A3B8' : '#0D9488'; }),
+        opacity: 0.85, line: { color: '#FFFFFF', width: 2 }
+      },
+      cliponaxis: false
+    }];
+    var marge = function (v, f) {
+      var a = Math.min.apply(null, v), b = Math.max.apply(null, v), m = (b - a) * f || 1;
+      return [a - m, b + m];
+    };
+    var axe = function (t, r) {
+      return { range: r, title: { text: t, font: { size: 11, color: '#64748B' } }, showticklabels: false, zeroline: false,
+        showgrid: true, gridcolor: '#F1F5F9', linecolor: '#CBD5E1', automargin: true };
+    };
+    var layout = {
+      height: etroit ? 340 : 420, margin: { l: 30, r: 20, t: 20, b: 40 },
+      paper_bgcolor: '#FFFFFF', plot_bgcolor: '#FFFFFF', showlegend: false,
+      font: { family: 'IBM Plex Sans, system-ui, sans-serif', size: 12, color: '#334155' },
+      hoverlabel: { bgcolor: '#FFFFFF', bordercolor: '#E2E8F0', font: { color: '#0F172A' } },
+      xaxis: axe('axe 1 (' + pct(c.variance[0]) + ') : ' + c.axes[0], marge(data[0].x, etroit ? .35 : .25)),
+      yaxis: axe('axe 2 (' + pct(c.variance[1]) + ') : ' + c.axes[1], marge(data[0].y, .3))
+    };
+    window.Plotly.react(trace, data, layout, CONFIG);
   }
 
   // --- Apparition progressive (quand le graphique entre à l'écran) ----------------------------
@@ -186,12 +326,14 @@
       if (!part) { el.hidden = true; return; }
       var p = el.querySelector('.ml-resultat');
       if (p) p.textContent = textes[nom](part);
+      if (explications[nom]) el.querySelector('figcaption').appendChild(bloc_plus(explications[nom](part)));
       if (part.matrice) {
         var mt = tableau(part.matrice);
         el.insertBefore(mt, el.firstChild);
         el._zone = mt;
         el._type = 'matrice';
         if (!calme) cacherCellules(mt);
+        if (part.carte) carte(el, part);
         return;
       }
       var zone = document.createElement('div');
